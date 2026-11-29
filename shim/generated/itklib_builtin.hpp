@@ -8,6 +8,8 @@ itklib_pixel_dim_built (itklib_pixel_id pixel, unsigned dimension)
     {
     case ITKLIB_UINT16:
       return dimension == 2 || dimension == 3;
+    case ITKLIB_INT16:
+      return dimension == 2 || dimension == 3;
     default:
       return false;
     }
@@ -39,6 +41,16 @@ itklib_visit_builtin (itklib_pixel_id pixel, unsigned dimension, Visitor && visi
       visitor (Itklib_Type<std::uint16_t>{}, Itklib_Dim<3>{});
       return;
     }
+  if (pixel == ITKLIB_INT16 && dimension == 2)
+    {
+      visitor (Itklib_Type<std::int16_t>{}, Itklib_Dim<2>{});
+      return;
+    }
+  if (pixel == ITKLIB_INT16 && dimension == 3)
+    {
+      visitor (Itklib_Type<std::int16_t>{}, Itklib_Dim<3>{});
+      return;
+    }
   throw itklib_status{ITKLIB_E_UNSUPPORTED,
                       "pixel/dimension is not built in this itklib",
                       "itklib_visit_builtin"};
@@ -67,6 +79,16 @@ itklib_visit_integer (itklib_pixel_id pixel, unsigned dimension, Visitor && visi
       visitor (Itklib_Type<std::uint16_t>{}, Itklib_Dim<3>{});
       return;
     }
+  if (pixel == ITKLIB_INT16 && dimension == 2)
+    {
+      visitor (Itklib_Type<std::int16_t>{}, Itklib_Dim<2>{});
+      return;
+    }
+  if (pixel == ITKLIB_INT16 && dimension == 3)
+    {
+      visitor (Itklib_Type<std::int16_t>{}, Itklib_Dim<3>{});
+      return;
+    }
   throw itklib_status{ITKLIB_E_UNSUPPORTED,
                       "pixel/dimension is not built in this itklib",
                       "itklib_visit_integer"};
@@ -84,6 +106,36 @@ itklib_visit_pair (itklib_pixel_id input, itklib_pixel_id output, unsigned dimen
   if (input == ITKLIB_UINT16 && output == ITKLIB_UINT16 && dimension == 3)
     {
       visitor (Itklib_Type<std::uint16_t>{}, Itklib_Type<std::uint16_t>{}, Itklib_Dim<3>{});
+      return;
+    }
+  if (input == ITKLIB_UINT16 && output == ITKLIB_INT16 && dimension == 2)
+    {
+      visitor (Itklib_Type<std::uint16_t>{}, Itklib_Type<std::int16_t>{}, Itklib_Dim<2>{});
+      return;
+    }
+  if (input == ITKLIB_UINT16 && output == ITKLIB_INT16 && dimension == 3)
+    {
+      visitor (Itklib_Type<std::uint16_t>{}, Itklib_Type<std::int16_t>{}, Itklib_Dim<3>{});
+      return;
+    }
+  if (input == ITKLIB_INT16 && output == ITKLIB_UINT16 && dimension == 2)
+    {
+      visitor (Itklib_Type<std::int16_t>{}, Itklib_Type<std::uint16_t>{}, Itklib_Dim<2>{});
+      return;
+    }
+  if (input == ITKLIB_INT16 && output == ITKLIB_UINT16 && dimension == 3)
+    {
+      visitor (Itklib_Type<std::int16_t>{}, Itklib_Type<std::uint16_t>{}, Itklib_Dim<3>{});
+      return;
+    }
+  if (input == ITKLIB_INT16 && output == ITKLIB_INT16 && dimension == 2)
+    {
+      visitor (Itklib_Type<std::int16_t>{}, Itklib_Type<std::int16_t>{}, Itklib_Dim<2>{});
+      return;
+    }
+  if (input == ITKLIB_INT16 && output == ITKLIB_INT16 && dimension == 3)
+    {
+      visitor (Itklib_Type<std::int16_t>{}, Itklib_Type<std::int16_t>{}, Itklib_Dim<3>{});
       return;
     }
   throw itklib_status{ITKLIB_E_UNSUPPORTED,
