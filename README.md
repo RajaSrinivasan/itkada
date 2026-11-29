@@ -40,6 +40,7 @@ tools/run_phase1_tests.sh  unit tests, adaimg smoke, SPARK, goldens
 tools/run_phase2_tests.sh  freshness, phase 1, float32 generator leg
 tools/run_phase3_tests.sh  phase 2 plus morphology and region-growing smokes
 tools/run_phase4_tests.sh  phase 3 plus medical-format goldens
+tools/run_phase5_tests.sh  phase 4 plus a 2D translation registration check
 tools/run_spark.sh         gnatprove silver
 tools/golden_compare.py    SimpleITK comparison for PNG filters
 tools/medical_compare.py   SimpleITK comparison for NIfTI, NRRD, MetaImage, DICOM
@@ -197,6 +198,24 @@ An `Int16` slice is cast to `UInt16` before the PNG writer. ITK's cast
 wraps negative values. DICOM reading uses the first series UID in the
 directory. `ImageSeriesReader` comes from `ITKIOImageBase`, which is
 already enabled; GDCM supplies `GDCMSeriesFileNames` and `GDCMImageIO`.
+
+## Registration
+
+`Itklib.Registration.Translation` aligns one 2D `UInt16` image to another.
+It casts both to float, then runs ITK's `ImageRegistrationMethodv4` with a
+mean-squares metric, a regular-step gradient descent optimizer, and a
+`TranslationTransform`. `Align` returns the offset, in the image's physical
+units, that maps a point in the fixed image onto the moving image. The
+initial guess is the identity. One resolution level is used.
+
+```ada
+package Img is new Itklib.Images (Itklib.Pixels.UInt16, 2);
+package Align is new Itklib.Registration.Translation (Img);
+Offset : constant Align.Offset := Align.Align (Fixed, Moving);
+```
+
+Still deferred from the phase 5 issue: vector and RGB pixels, `ImportImage`,
+progress observers, streaming, and transforms other than this translation.
 
 
 A missing file or an unknown option exits with status 1 and a message on

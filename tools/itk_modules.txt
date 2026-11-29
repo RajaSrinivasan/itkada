@@ -26,3 +26,7 @@ ITKIOGDCM
 ITKIONIFTI
 ITKIOMeta
 ITKIONRRD
+
+# Phase 5. One registration method. Dependencies (optimizers, metrics,
+# transforms) follow ITK's module graph.
+ITKRegistrationMethodsv4
