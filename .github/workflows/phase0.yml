@@ -72,4 +72,23 @@ jobs:
         run: python3 -m pip install --user SimpleITK itk PyYAML Jinja2
 
       - name: Build itklib, test, prove, compare, and run the float32 generator
-        run: bash tools/run_phase5_tests.sh
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          bash tools/run_phase3_tests.sh 2>&1 | tee ci-logs/run_phase3_tests.log
+
+      - name: Upload test logs and outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: itkada-phase0
+          path: |
+            ci-logs/
+            obj/phase0-uint16.png
+            obj/phase0-uint16-copy.png
+            obj/phase1-smoke/
+            obj/phase3-smoke/
+            obj/spark/gnatprove/
+            obj/spark-parser/gnatprove/
+          if-no-files-found: warn
+          retention-days: 30

@@ -17,6 +17,9 @@ jobs:
 
       - name: Compare ITK tag and apt with the pin
         run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          exec > >(tee ci-logs/watch.log) 2>&1
           pin=$(sed -n 's/^VERSION="\${ITK_VERSION:-\(.*\)}".*/\1/p' tools/build_itk.sh)
           echo "pinned version: ${pin}"
           tag=$(curl -fsSL https://api.github.com/repos/InsightSoftwareConsortium/ITK/releases?per_page=30 \
@@ -58,12 +61,24 @@ jobs:
           print("pin matches the newest public ITK this job can see")
           PY
 
+      - name: Upload job logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: itkada-version-watch
+          path: ci-logs/
+          if-no-files-found: warn
+          retention-days: 30
+
   beta:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
       - name: Report the newest ITK prerelease
         run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          exec > >(tee ci-logs/beta.log) 2>&1
           python3 - << 'PY'
           import json, re, urllib.request
           rels = json.load(urllib.request.urlopen(
@@ -72,3 +87,12 @@ jobs:
           print(f"newest prerelease: {beta or 'none'}")
           print("The shim targets ITK 5. A 6.0 prerelease stays off the blocking build.")
           PY
+
+      - name: Upload job logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: itkada-version-beta
+          path: ci-logs/
+          if-no-files-found: warn
+          retention-days: 30
