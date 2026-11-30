@@ -9,6 +9,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function Image_Built
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -23,6 +24,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function DiscreteGaussian
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -93,6 +95,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function GrayscaleErode
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -100,6 +103,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function GrayscaleDilate
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -107,6 +111,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function GrayscaleMorphologicalOpening
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -114,6 +119,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function GrayscaleMorphologicalClosing
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -121,6 +127,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function BinaryErode
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -128,6 +135,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function BinaryDilate
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -135,6 +143,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function BinaryMorphologicalOpening
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -142,6 +151,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function BinaryMorphologicalClosing
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -149,6 +159,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function BinaryFillhole
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -156,6 +167,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function OtsuThreshold
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -163,6 +175,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function ConnectedThreshold
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -170,6 +183,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function ConfidenceConnected
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -198,6 +212,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function IntensityWindowing
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -205,6 +220,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function Sigmoid
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -212,6 +228,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function InvertIntensity
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;
@@ -219,6 +236,7 @@ package Itklib.Supported with SPARK_Mode => Off is
    function Mean
      (Kind : Itklib.Pixel_Kind; Dimension : Positive) return Boolean is
      (case Kind is
+            when Itklib.Int16 => Dimension = 2 or else Dimension = 3,
             when Itklib.UInt16 => Dimension = 2 or else Dimension = 3,
             when others => False)
    with Static;

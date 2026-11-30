@@ -38,7 +38,9 @@ enum {
   ITKLIB_CLASS_FLIP = 10,
   ITKLIB_CLASS_EXTRACT = 11,
   ITKLIB_CLASS_GRADIENT = 12,
-  ITKLIB_CLASS_STATISTICS = 13
+  ITKLIB_CLASS_STATISTICS = 13,
+  ITKLIB_CLASS_SERIES = 14,
+  ITKLIB_CLASS_SLICE = 15
 };
 
 struct itklib_object {
@@ -49,6 +51,8 @@ struct itklib_object {
      Image-to-image filters leave this equal to pixel. */
   itklib_pixel_id output_pixel;
   unsigned dim;
+  /* Slice filters read a volume and write a plane. Equals dim otherwise. */
+  unsigned output_dim;
   int klass;
   std::atomic<int> refs;
 };
@@ -204,7 +208,8 @@ itklib_from_double (double value, const char * where)
 inline itklib_object *
 itklib_adopt (itk::LightObject * raw, itklib_pixel_id pixel, unsigned dimension,
               int klass, bool arm_object,
-              itklib_pixel_id output_pixel = static_cast<itklib_pixel_id> (0))
+              itklib_pixel_id output_pixel = static_cast<itklib_pixel_id> (0),
+              unsigned output_dim = 0)
 {
   if (raw == nullptr)
     {
@@ -218,6 +223,7 @@ itklib_adopt (itk::LightObject * raw, itklib_pixel_id pixel, unsigned dimension,
   wrap->output_pixel =
     output_pixel == static_cast<itklib_pixel_id> (0) ? pixel : output_pixel;
   wrap->dim = dimension;
+  wrap->output_dim = output_dim == 0 ? dimension : output_dim;
   wrap->klass = klass;
   wrap->refs.store (1, std::memory_order_relaxed);
   itklib_live_wrappers ().fetch_add (1, std::memory_order_relaxed);

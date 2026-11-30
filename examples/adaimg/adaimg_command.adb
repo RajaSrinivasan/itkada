@@ -18,7 +18,8 @@ package body Adaimg_Command with SPARK_Mode => On is
       "  -dilate r            grayscale dilation, ball radius r" & ASCII.LF &
       "  -otsu                Otsu threshold, inside 65535, outside 0" & ASCII.LF &
       "  -grow x,y,lo:hi      connected threshold from seed (x,y)" & ASCII.LF &
-      "  -canny sigma         Canny edges; needs generated float32");
+      "  -canny sigma         Canny edges; needs generated float32" & ASCII.LF &
+      "  -slice N             extract z index N from a 3D volume (PNG out)");
 
    function To_Text (Value : String) return Texts.Bounded_String is
       Result : Texts.Bounded_String := Texts.Null_Bounded_String;
@@ -183,6 +184,7 @@ package body Adaimg_Command with SPARK_Mode => On is
               or else Token = "-flip" or else Token = "-crop"
               or else Token = "-erode" or else Token = "-dilate"
               or else Token = "-grow" or else Token = "-canny"
+              or else Token = "-slice"
             then
                if Index + 1 >= Last then
                   return Error ("missing argument for " & Token);
@@ -261,6 +263,16 @@ package body Adaimg_Command with SPARK_Mode => On is
                            Op.Kind := Dilate;
                         end if;
                         Op.Radius := Number.Whole;
+                     end;
+                  elsif Token = "-slice" then
+                     declare
+                        Number : constant Adaimg_Command.Number := Parse_Number (Arg);
+                     begin
+                        if not Number.Ok or else Number.Value /= Long_Float (Number.Whole) then
+                           return Error ("-slice needs an integer index");
+                        end if;
+                        Op.Kind := Slice;
+                        Op.Slice_Index := Number.Whole;
                      end;
                   elsif Token = "-canny" then
                      declare

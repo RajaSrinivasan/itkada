@@ -20,3 +20,9 @@ ITKImageFeature
 ITKAnisotropicSmoothing
 ITKLabelMap
 ITKImageFilterBase
+
+# Phase 4 medical formats. ImageSeriesReader lives in ITKIOImageBase.
+ITKIOGDCM
+ITKIONIFTI
+ITKIOMeta
+ITKIONRRD
