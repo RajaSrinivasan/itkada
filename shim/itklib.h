@@ -83,6 +83,38 @@ int itklib_writer_new (itklib_pixel_id pixel, unsigned dimension,
 int itklib_writer_set_file (itklib_object * writer, const char * path,
                             itklib_error * error);
 
+/* Format-selected readers. PNG stays on itklib_reader_new. These leave
+   ImageIO selection to ITK's factory (extension) or to GDCM for a series. */
+int itklib_factory_reader_new (itklib_pixel_id pixel, unsigned dimension,
+                               itklib_object ** out, itklib_error * error);
+int itklib_factory_writer_new (itklib_pixel_id pixel, unsigned dimension,
+                               itklib_object ** out, itklib_error * error);
+int itklib_dicom_series_new (itklib_pixel_id pixel, itklib_object ** out,
+                             itklib_error * error);
+int itklib_dicom_series_set_directory (itklib_object * reader, const char * path,
+                                       itklib_error * error);
+int itklib_slice_new (itklib_pixel_id pixel, itklib_object ** out,
+                      itklib_error * error);
+int itklib_slice_set (itklib_object * filter, unsigned axis, int64_t index,
+                      itklib_error * error);
+
+/* Metadata only. size/spacing/origin hold up to 4 components; direction is
+   row-major up to 4x4. pixel_id is an itklib_pixel_id or 0 when the file
+   is not a scalar this crate names. */
+int itklib_probe_image (const char * path, unsigned * dimension, uint64_t * size,
+                        double * spacing, double * origin, double * direction,
+                        int * pixel_id, int * components, itklib_error * error);
+int itklib_probe_dicom_series (const char * directory, unsigned * dimension,
+                               uint64_t * size, double * spacing, double * origin,
+                               double * direction, int * pixel_id, int * components,
+                               unsigned * slices, itklib_error * error);
+
+/* 2D UInt16 translation registration. The offset maps a point in the fixed
+   image onto the moving image, in physical units (spacing is respected). */
+int itklib_translation_register_2d (itklib_object * fixed_image,
+                                    itklib_object * moving_image, double * offset_x,
+                                    double * offset_y, itklib_error * error);
+
 /* Generated filter prototypes. tools/generate.py rewrites that header. */
 #include "itklib_filters.h"
 

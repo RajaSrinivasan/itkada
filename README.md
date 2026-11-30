@@ -7,8 +7,10 @@ GPR project, and shared library are `itklib`. The top-level Ada package is
 
 Phase 1 is the MVP: 2D and 3D `UInt16` images, geometry, zero-copy buffers,
 PNG I/O, and the `adaimg` filters. Phase 2 generates filters and pixel
-types from YAML. ITK does the work. Ada holds controlled handles and a
-lazy pipeline. Design background is the
+types from YAML. Phase 4 adds NIfTI, MetaImage, NRRD, and DICOM series
+I/O, with `Int16` in the pre-built matrix for signed CT. ITK does the
+work. Ada holds controlled handles and a lazy pipeline. Design background
+is the
 [itklib strategy](https://cursor.com/canvas/store-87a8889a-1eb8-4d47-b94b-44c9de3de305/14b526e1-7e87-4d37-a858-2f4b4d3bb64f)
 (still a draft). Tracked by GitHub issues #1, #2, and #11–#28.
 
@@ -36,8 +38,12 @@ tools/add_pixel_type.py    add or remove a pixel type
 tools/run_phase0_tests.sh
 tools/run_phase1_tests.sh  unit tests, adaimg smoke, SPARK, goldens
 tools/run_phase2_tests.sh  freshness, phase 1, float32 generator leg
+tools/run_phase3_tests.sh  phase 2 plus morphology and region-growing smokes
+tools/run_phase4_tests.sh  phase 3 plus medical-format goldens
+tools/run_phase5_tests.sh  phase 4 plus a 2D translation registration check
 tools/run_spark.sh         gnatprove silver
-tools/golden_compare.py    SimpleITK comparison
+tools/golden_compare.py    SimpleITK comparison for PNG filters
+tools/medical_compare.py   SimpleITK comparison for NIfTI, NRRD, MetaImage, DICOM
 ```
 
 `itk_paths.gpr` and `config/` are generated. They are not committed.
@@ -48,8 +54,8 @@ The shim needs ITK **5.4.8 or newer**, discovered through `ITK_DIR` or
 `CMAKE_PREFIX_PATH`. Ubuntu packages are older than that, so the default
 step builds the `v5.4.8` release with the modules in
 `tools/itk_modules.txt` (Common, PNG, smoothing, thresholding, intensity,
-grid, gradient, and the modules those pull in). Install prefix defaults to
-`/opt/itk-5.4.8`.
+grid, gradient, morphology, GDCM, NIfTI, MetaImage, NRRD, and the modules
+those pull in). Install prefix defaults to `/opt/itk-5.4.8`.
 
 ```
 alr toolchain --select gnat_native=16.1.0 gprbuild=26.0.1
@@ -126,24 +132,30 @@ pixel comparison itself uses SimpleITK.
 
 ## adaimg
 
-`examples/adaimg` is an ImageMagick-style tool on the public Ada API, 2D
-`UInt16`, and PNG. Options only connect stages. The writer's `Update` runs
-the chain. Intermediate filters stay alive through pipeline links after
-each `Apply` returns.
+`examples/adaimg` is an ImageMagick-style tool on the public Ada API. PNG
+pipelines are 2D `UInt16`. A directory is a DICOM series. `.nii`,
+`.nii.gz`, `.nrrd`, `.nhdr`, `.mha`, and `.mhd` are volumes, 2D or 3D,
+`UInt16` or `Int16`. Options only connect stages. The writer's `Update`
+runs the chain. Intermediate filters stay alive through pipeline links
+after each `Apply` returns.
 
 ```
 adaimg identify chest.png
 adaimg in.png out.png
 adaimg chest.png -blur 2 -threshold 12000:40000 -rescale 0:65535 -resize 50% mask.png
 adaimg chest.png -median 1 -edge -flip x -crop 4x3+1+1 edges.png
+adaimg identify volume.nii.gz
+adaimg volume.nii.gz volume.nrrd
+adaimg series/ -slice 1 slice.png
 ```
 
-`identify` prints the path, `PNG`, `2D`, size, `UInt16`, spacing, min, max,
-and mean. Spacing has no unit: PNG does not carry ITK's spatial units.
+`identify` prints the path, format, dimension, size, pixel kind, spacing,
+min, max, and mean. PNG identify says `PNG` and `2D`. A volume identify
+says `NIfTI`, `NRRD`, `MetaImage`, or `DICOM`. Spacing has no unit.
 
 | Option | Filter | Notes |
 | --- | --- | --- |
-| `identify` | reader + `Statistics` | size, spacing, min, max, mean |
+| `identify` | reader, then `Statistics` or a buffer walk | size, spacing, min, max, mean. Volumes walk the buffer; PNG uses `Statistics` |
 | `-blur sigma` | `Discrete_Gaussian` | variance is `sigma²` on x and y. Not ImageMagick's radius |
 | `-median r` | `Median` | neighborhood radius on x and y (1 is a 3-wide window) |
 | `-threshold lo:hi` | `Binary_Threshold` | inside 65535, outside 0, inclusive bounds |
@@ -157,6 +169,7 @@ and mean. Spacing has no unit: PNG does not carry ITK's spatial units.
 | `-otsu` | `Otsu_Threshold` | inside 65535, outside 0 |
 | `-grow x,y,lo:hi` | `Connected_Threshold` | seed `(x,y)`, inclusive bounds, replace 65535 |
 | `-canny sigma` | `Canny_Edge_Detection` | float32 only; not in the pre-built matrix |
+| `-slice N` | `Slice` | z index `N` (0-based) from a 3D volume, written as PNG |
 
 `-resize`: `N` is a positive integer. `100%` copies the image. If `N < 100`
 and `100` is divisible by `N`, the image is shrunk by `100/N` on each axis
@@ -170,15 +183,39 @@ reader does not have to execute early.
 `-edge` is gradient magnitude cast to `UInt16`, so the PNG writer needs no
 cast. `-canny` is the real-valued detector and needs
 `tools/add_pixel_type.py --pixel float32 --dims 2,3` before it can run;
-the default UInt16 build prints that requirement and exits 1.
+the default build prints that requirement and exits 1.
 
 Phase 3 adds grayscale and binary morphology, Otsu, connected and
 confidence region growing, cast, intensity windowing, sigmoid, invert,
-and mean on the pre-built UInt16 matrix. Canny and both anisotropic
-diffusion filters are `real_only`: the packages are generated, and they
-become usable after float32 is added. CT data is often signed; add
-`--pixel int16` the same way when a signed matrix is needed. DICOM I/O
-stays in phase 4.
+and mean on the pre-built matrix. Canny and both anisotropic diffusion
+filters are `real_only`: the packages are generated, and they become
+usable after float32 is added.
+
+A 3D input accepts either a straight conversion (same pixel, another of
+the volume formats) or exactly one `-slice`. Other 2D filters are rejected
+on a volume; extract a slice first. `-slice` on a PNG path is rejected.
+An `Int16` slice is cast to `UInt16` before the PNG writer. ITK's cast
+wraps negative values. DICOM reading uses the first series UID in the
+directory. `ImageSeriesReader` comes from `ITKIOImageBase`, which is
+already enabled; GDCM supplies `GDCMSeriesFileNames` and `GDCMImageIO`.
+
+## Registration
+
+`Itklib.Registration.Translation` aligns one 2D `UInt16` image to another.
+It casts both to float, then runs ITK's `ImageRegistrationMethodv4` with a
+mean-squares metric, a regular-step gradient descent optimizer, and a
+`TranslationTransform`. `Align` returns the offset, in the image's physical
+units, that maps a point in the fixed image onto the moving image. The
+initial guess is the identity. One resolution level is used.
+
+```ada
+package Img is new Itklib.Images (Itklib.Pixels.UInt16, 2);
+package Align is new Itklib.Registration.Translation (Img);
+Offset : constant Align.Offset := Align.Align (Fixed, Moving);
+```
+
+Still deferred from the phase 5 issue: vector and RGB pixels, `ImportImage`,
+progress observers, streaming, and transforms other than this translation.
 
 
 A missing file or an unknown option exits with status 1 and a message on
@@ -202,6 +239,9 @@ types built in place by `Create`.
 | `Itklib.Images.Region_Iterators` | same iterators for an image instance |
 | `Itklib.Process_Object` | `Update`, `Modified`, work units, largest-region update |
 | `Itklib.IO.Image_File_Reader` / `Writer` | PNG via `PNGImageIO` |
+| `Itklib.IO.Volume_Reader` / `Volume_Writer` | NIfTI, MetaImage, NRRD, and other formats the ITK factory knows. The extension selects the ImageIO |
+| `Itklib.IO.DICOM.Series_Reader` | 3D series from a directory, first series UID, `GDCMImageIO` |
+| `Itklib.Filters.Image_Grid.Slice` | 3D to 2D. Axis 3 is z. Collapses that axis with `ExtractImageFilter` |
 | `Itklib.Filters.Smoothing.Discrete_Gaussian` | variance, maximum error, use-image-spacing |
 | `Itklib.Filters.Smoothing.Median` | radius per axis |
 | `Itklib.Filters.Thresholding.Binary_Threshold` | inclusive thresholds, inside/outside |
@@ -235,8 +275,9 @@ hand-written. `add_pixel_type.py` prints that skip and does not extend it.
 
 ## Adding a pixel type
 
-UInt16 × {2, 3} is the pre-built matrix in `tools/matrix.yaml`. Other ITK
-scalars are listed in `tools/pixel_types.yaml` and added with:
+UInt16 and Int16, each in 2D and 3D, are the pre-built matrix in
+`tools/matrix.yaml`. Int16 is there for signed CT. Other ITK scalars are
+listed in `tools/pixel_types.yaml` and added with:
 
 ```
 python3 tools/add_pixel_type.py --pixel float32 --dims 2,3 --dry-run

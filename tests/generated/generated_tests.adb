@@ -3,6 +3,8 @@ with Ada.Command_Line;
 with Ada.Text_IO;
 with Itklib.Supported;
 with Itklib.Instances.UInt16;
+with Itklib.Instances.Int16;
+with Itklib.IO.Image_File_Writer;
 
 procedure Generated_Tests is
    Failures : Natural := 0;

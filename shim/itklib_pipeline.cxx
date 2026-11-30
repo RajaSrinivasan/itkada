@@ -17,7 +17,7 @@ template <typename Pixel, unsigned Dimension>
 void
 set_input (itklib_object * filter, itklib_object * image)
 {
-  if (filter->klass == ITKLIB_CLASS_READER)
+  if (filter->klass == ITKLIB_CLASS_READER || filter->klass == ITKLIB_CLASS_SERIES)
     {
       throw itklib_status{ITKLIB_E_ARG, "a reader does not take an image input",
                           "itklib_set_input"};
@@ -57,6 +57,42 @@ set_input (itklib_object * filter, itklib_object * image)
                               "itklib_set_input"};
         }
       stats->SetInput (concrete);
+    }
+  else if (filter->klass == ITKLIB_CLASS_SLICE)
+    {
+      if constexpr (Dimension == 3)
+        {
+          using Base_Type =
+            itk::ImageToImageFilter<Image_Type<Pixel, 3>, Image_Type<Pixel, 2>>;
+          auto * base = dynamic_cast<Base_Type *> (filter->obj);
+          if (base == nullptr)
+            {
+              throw itklib_status{ITKLIB_E_ARG, "handle is not a slice filter",
+                                  "itklib_set_input"};
+            }
+          base->SetInput (concrete);
+        }
+      else
+        {
+          throw itklib_status{ITKLIB_E_ARG, "a slice filter reads a 3D image",
+                              "itklib_set_input"};
+        }
+    }
+  else if (filter->klass == ITKLIB_CLASS_CAST)
+    {
+      /* Output pixel can differ, so the same-type image filter cast misses. */
+      itklib_visit_builtin (filter->output_pixel, Dimension, [&] (auto out_tag, auto) {
+        using Out_Pixel = typename decltype (out_tag)::type;
+        using Base_Type = itk::ImageToImageFilter<Image_Type<Pixel, Dimension>,
+                                                  Image_Type<Out_Pixel, Dimension>>;
+        auto * base = dynamic_cast<Base_Type *> (filter->obj);
+        if (base == nullptr)
+          {
+            throw itklib_status{ITKLIB_E_ARG, "handle is not a cast filter",
+                                "itklib_set_input"};
+          }
+        base->SetInput (concrete);
+      });
     }
   else
     {
@@ -141,7 +177,7 @@ itklib_get_output (itklib_object * process, unsigned index, itklib_object ** ima
         throw itklib_status{ITKLIB_E_NULL, "null process object",
                             "itklib_get_output"};
       }
-    itklib_visit_builtin (process->output_pixel, process->dim,
+    itklib_visit_builtin (process->output_pixel, process->output_dim,
                           [&] (auto pixel_tag, auto dim_tag) {
       using Pixel = typename decltype (pixel_tag)::type;
       constexpr unsigned Dimension = decltype (dim_tag)::value;

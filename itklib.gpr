@@ -108,8 +108,10 @@ library project Itklib is
    -- src/ada/generated/itklib-filters-smoothing-mean.ads
    -- src/ada/generated/itklib-filters-thresholding-otsu_threshold.adb
    -- src/ada/generated/itklib-filters-thresholding-otsu_threshold.ads
+   -- src/ada/generated/itklib-instances-int16.ads
    -- src/ada/generated/itklib-instances-uint16.ads
    -- src/ada/generated/itklib-instances.ads
+   -- src/ada/generated/itklib-pixels-int16.ads
    -- src/ada/generated/itklib-supported.adb
    -- src/ada/generated/itklib-supported.ads
    -- src/ada/generated/itklib-thin-generated.adb
