@@ -109,6 +109,12 @@ int itklib_probe_dicom_series (const char * directory, unsigned * dimension,
                                double * direction, int * pixel_id, int * components,
                                unsigned * slices, itklib_error * error);
 
+/* 2D UInt16 translation registration. The offset maps a point in the fixed
+   image onto the moving image, in physical units (spacing is respected). */
+int itklib_translation_register_2d (itklib_object * fixed_image,
+                                    itklib_object * moving_image, double * offset_x,
+                                    double * offset_y, itklib_error * error);
+
 /* Generated filter prototypes. tools/generate.py rewrites that header. */
 #include "itklib_filters.h"
 
