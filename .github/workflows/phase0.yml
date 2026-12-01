@@ -75,7 +75,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p ci-logs
-          bash tools/run_phase3_tests.sh 2>&1 | tee ci-logs/run_phase3_tests.log
+          bash tools/run_phase5_tests.sh 2>&1 | tee ci-logs/run_phase5_tests.log
 
       - name: Upload test logs and outputs
         if: always()
